@@ -20,8 +20,10 @@ module(
 )
 
 bazel_dep(name = "rules_pkg", version = "1.0.1")
-bazel_dep(name = "rules_oci", version = "2.2.0")
-bazel_dep(name = "rules_go", version = "0.52.0")
+bazel_dep(name = "rules_oci", version = "2.3.5")
+bazel_dep(name = "rules_go", version = "0.64.0")
+bazel_dep(name = "rules_java", version = "9.1.0")
+bazel_dep(name = "rules_shell", version = "0.6.1")
 
 repo_absolute_path = use_repo_rule("//:setup.bzl", "repo_absolute_path")
 

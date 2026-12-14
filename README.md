@@ -78,6 +78,7 @@ services:
 In this example, `rules_oci` is used to build and tag an image (`locally-built-image:1`). The `docker_compose_test` depends on this image.
 
 ```starlark
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 
 ...
 
