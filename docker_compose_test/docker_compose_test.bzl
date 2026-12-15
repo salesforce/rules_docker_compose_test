@@ -16,7 +16,10 @@
 load("@rules_pkg//:pkg.bzl", "pkg_tar")
 load("@repo_absolute_path//:build_root.bzl",  "BUILD_WORKSPACE_DIRECTORY")
 load("@rules_go//go:def.bzl", "go_test")
+load("@rules_java//java:java_binary.bzl", "java_binary")
 load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 common_tags = [
     "docker", # these tests depend on docker
@@ -82,7 +85,7 @@ def docker_compose_test(
     **kwargs):
     _check_compose_files(docker_compose_files)
     data = _test_data(data, docker_compose_files, pre_compose_up_script, post_compose_down_script)
-    native.sh_test(
+    sh_test(
         name = name,
         srcs = ["@rules_docker_compose_test//docker_compose_test:docker_compose_test.sh"],
         env = _get_env(
@@ -164,7 +167,7 @@ def go_docker_compose_test(
     )
 
     # this builds & installs the test image.
-    native.sh_binary(
+    sh_binary(
         name = name + ".integration_test_image_fixture",
         srcs = [docker_compose_test_container],
         testonly = True,
@@ -174,7 +177,7 @@ def go_docker_compose_test(
     if len(local_image_targets):
         local_image_targets += ","
     local_image_targets += "%s:%s" % (native.package_name(), docker_compose_test_container)
-    native.sh_test(
+    sh_test(
         name = name,
         srcs = ["@rules_docker_compose_test//docker_compose_test:docker_compose_test.sh"],
         env = _get_env(
@@ -226,7 +229,7 @@ def junit_docker_compose_test(
         fail("junit_docker_compose_test: junit_console_mode must be 'execute' or 'legacy', got '%s'" % junit_console_mode)
 
     # building an uber jar with test srcs & all dependencies
-    native.java_binary(
+    java_binary(
         name = name + "_uber_jar",
         srcs = test_srcs,
         testonly = True,
@@ -279,7 +282,7 @@ def junit_docker_compose_test(
     )
 
     # this builds & installs the test image.
-    native.sh_binary(
+    sh_binary(
         name = name + "_integration_test_image_fixture",
         srcs = [docker_compose_test_container],
         testonly = True,
@@ -289,7 +292,7 @@ def junit_docker_compose_test(
     if len(local_image_targets):
         local_image_targets += ","
     local_image_targets += "%s:%s" % (native.package_name(), docker_compose_test_container)
-    native.sh_test(
+    sh_test(
         name = name,
         srcs = ["@rules_docker_compose_test//docker_compose_test:docker_compose_test.sh"],
         env = _get_env(

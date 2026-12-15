@@ -22,6 +22,13 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 7.4.1 matches .bazelversion; the others prove compatibility with newer Bazel releases.
+        bazel_version: [7.4.1, 8.x, 9.x]
+    env:
+      USE_BAZEL_VERSION: ${{ matrix.bazel_version }}
     steps:
       - uses: actions/checkout@v4
       - uses: bazel-contrib/setup-bazel@0.18.0
