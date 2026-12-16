@@ -320,9 +320,10 @@ git log $(git describe --tags --abbrev=0)..origin/main --oneline
 ### 2. Bump the version in this repo
 
 1. Branch from `main` and set `version` in the `module(...)` call in
-   `MODULE.bazel`. Keep `compatibility_level` unchanged unless the release
+   [`MODULE.bazel`](MODULE.bazel). Keep `compatibility_level` unchanged unless the release
    is breaking.
-2. Open a PR titled `Update version to X.Y.Z in MODULE.bazel` and merge it.
+2. Open a PR titled `Update version to X.Y.Z in MODULE.bazel` and merge it
+   (example: [#59](https://github.com/salesforce/rules_docker_compose_test/pull/59)).
 
 ### 3. Tag the release
 
@@ -335,7 +336,7 @@ git push origin vX.Y.Z
 ```
 
 Pushing a `v*.*.*` tag triggers the `create release` workflow
-(`.github/workflows/create_release.yml`), which builds
+([`.github/workflows/create_release.yml`](.github/workflows/create_release.yml)), which builds
 `rules_docker_compose_test-vX.Y.Z.tar.gz` with `git archive` and attaches it
 to a new GitHub release. Check the release page to confirm the tarball is
 attached.
@@ -350,9 +351,9 @@ fork's `main` synced to upstream:
    `modules/rules_docker_compose_test/<previous>/` to
    `modules/rules_docker_compose_test/X.Y.Z/`.
 3. In `X.Y.Z/`:
-   - `MODULE.bazel`: replace it with the `MODULE.bazel` from the release
+   - [`MODULE.bazel`](https://github.com/bazelbuild/bazel-central-registry/blob/main/modules/rules_docker_compose_test/2.2.0/MODULE.bazel): replace it with the `MODULE.bazel` from the release
      tarball. It must match the tagged source exactly.
-   - `source.json`: update the version in the `url` and set `integrity` to
+   - [`source.json`](https://github.com/bazelbuild/bazel-central-registry/blob/main/modules/rules_docker_compose_test/2.2.0/source.json): update the version in the `url` and set `integrity` to
      the hash of the release tarball:
 
      ```sh
@@ -361,15 +362,16 @@ fork's `main` synced to upstream:
      ```
 
      Prefix the output with `sha256-`.
-   - `presubmit.yml`: keep it in line with the Bazel versions the module
+   - [`presubmit.yml`](https://github.com/bazelbuild/bazel-central-registry/blob/main/modules/rules_docker_compose_test/2.2.0/presubmit.yml): keep it in line with the Bazel versions the module
      supports, and use platforms that are still supported on Bazel CI
      (the bot flags end-of-life ones). BCR CI has no Docker daemon, so only
      test targets that don't need `docker compose`.
 4. Add `"X.Y.Z"` to the end of the `versions` list in
-   `modules/rules_docker_compose_test/metadata.json`.
+   [`modules/rules_docker_compose_test/metadata.json`](https://github.com/bazelbuild/bazel-central-registry/blob/main/modules/rules_docker_compose_test/metadata.json).
 5. Commit with the message `rules_docker_compose_test@X.Y.Z`, push to your
    fork and open a PR against `bazelbuild/bazel-central-registry` with the
-   same title.
+   same title (example:
+   [bazel-central-registry#12406](https://github.com/bazelbuild/bazel-central-registry/pull/12406)).
 
 Notes:
 
