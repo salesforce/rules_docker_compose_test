@@ -300,3 +300,87 @@ Services not referenced (directly or transitively) by the test container's
 compose graphs that already use `depends_on` to express the dependency
 graph, this is the desired behavior; be aware if your compose file
 contains orphan services it relies on starting.
+
+## Releasing
+
+Releases are published to GitHub first, then to the
+[Bazel Central Registry](https://github.com/bazelbuild/bazel-central-registry) (BCR).
+
+### 1. Pick the version
+
+Use semantic versioning: a patch bump for fixes, a minor bump for new
+backwards-compatible features (including support for a new Bazel major
+version), and a major bump for breaking changes. Check what has landed since
+the last release:
+
+```sh
+git log $(git describe --tags --abbrev=0)..origin/main --oneline
+```
+
+### 2. Bump the version in this repo
+
+1. Branch from `main` and set `version` in the `module(...)` call in
+   `MODULE.bazel`. Keep `compatibility_level` unchanged unless the release
+   is breaking.
+2. Open a PR titled `Update version to X.Y.Z in MODULE.bazel` and merge it.
+
+### 3. Tag the release
+
+Once the bump is on `main`, tag the merge commit and push the tag:
+
+```sh
+git fetch origin
+git tag vX.Y.Z origin/main
+git push origin vX.Y.Z
+```
+
+Pushing a `v*.*.*` tag triggers the `create release` workflow
+(`.github/workflows/create_release.yml`), which builds
+`rules_docker_compose_test-vX.Y.Z.tar.gz` with `git archive` and attaches it
+to a new GitHub release. Check the release page to confirm the tarball is
+attached.
+
+### 4. Publish to the Bazel Central Registry
+
+In a clone of your fork of `bazelbuild/bazel-central-registry`, with your
+fork's `main` synced to upstream:
+
+1. Create a branch, e.g. `rules_docker_compose_test-X.Y.Z`.
+2. Copy the previous version's directory to the new one:
+   `modules/rules_docker_compose_test/<previous>/` to
+   `modules/rules_docker_compose_test/X.Y.Z/`.
+3. In `X.Y.Z/`:
+   - `MODULE.bazel`: replace it with the `MODULE.bazel` from the release
+     tarball. It must match the tagged source exactly.
+   - `source.json`: update the version in the `url` and set `integrity` to
+     the hash of the release tarball:
+
+     ```sh
+     curl -sL https://github.com/salesforce/rules_docker_compose_test/releases/download/vX.Y.Z/rules_docker_compose_test-vX.Y.Z.tar.gz \
+       | openssl dgst -sha256 -binary | base64
+     ```
+
+     Prefix the output with `sha256-`.
+   - `presubmit.yml`: keep it in line with the Bazel versions the module
+     supports, and use platforms that are still supported on Bazel CI
+     (the bot flags end-of-life ones). BCR CI has no Docker daemon, so only
+     test targets that don't need `docker compose`.
+4. Add `"X.Y.Z"` to the end of the `versions` list in
+   `modules/rules_docker_compose_test/metadata.json`.
+5. Commit with the message `rules_docker_compose_test@X.Y.Z`, push to your
+   fork and open a PR against `bazelbuild/bazel-central-registry` with the
+   same title.
+
+Notes:
+
+- Pushing a branch that includes upstream workflow changes needs a GitHub
+  token with the `workflow` scope (`gh auth refresh -h github.com -s workflow`).
+  Sync your fork's `main` before branching, or the push can be rejected.
+- Address the review comments from `bazel-io` on the PR.
+- If a presubmit check fails for a reason that doesn't apply to this module,
+  ask the bot to skip it with a PR comment such as
+  `@bazel-io skip_check compatibility_level` or
+  `@bazel-io skip_check incompatible_flags`. Only do this for checks that
+  actually failed.
+- Once the maintainers approve and the checks pass, the PR is merged
+  automatically.
