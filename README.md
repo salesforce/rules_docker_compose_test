@@ -343,7 +343,7 @@ attached.
 
 ### 4. Publish to the Bazel Central Registry
 
-In a clone of your fork of `bazelbuild/bazel-central-registry`, with your
+In a clone of your fork of [`bazelbuild/bazel-central-registry`](https://github.com/bazelbuild/bazel-central-registry), with your
 fork's `main` synced to upstream:
 
 1. Create a branch, e.g. `rules_docker_compose_test-X.Y.Z`.
@@ -369,7 +369,7 @@ fork's `main` synced to upstream:
 4. Add `"X.Y.Z"` to the end of the `versions` list in
    [`modules/rules_docker_compose_test/metadata.json`](https://github.com/bazelbuild/bazel-central-registry/blob/main/modules/rules_docker_compose_test/metadata.json).
 5. Commit with the message `rules_docker_compose_test@X.Y.Z`, push to your
-   fork and open a PR against `bazelbuild/bazel-central-registry` with the
+   fork and open a PR against [`bazelbuild/bazel-central-registry`](https://github.com/bazelbuild/bazel-central-registry) with the
    same title (example:
    [bazel-central-registry#12406](https://github.com/bazelbuild/bazel-central-registry/pull/12406)).
 
